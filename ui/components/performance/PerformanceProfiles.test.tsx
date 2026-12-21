@@ -148,6 +148,31 @@ describe('PerformanceProfiles', () => {
     dataTableToolbarSpy.mockClear();
   });
 
+  it('returns to the last available page when a deletion empties page 3', async () => {
+    const user = userEvent.setup();
+    queryState.current = {
+      ...PROFILES_QUERY_RESULT,
+      data: { ...PROFILES_QUERY_RESULT.data, totalCount: 21 },
+    };
+    const { rerender } = renderProfiles();
+
+    await user.click(screen.getByTestId('go-to-page-3'));
+    expect(lastQueryArgs()).toMatchObject({ page: 2 });
+
+    queryState.current = {
+      ...EMPTY_PROFILES_QUERY_RESULT,
+      data: { profiles: [], totalCount: 20, pageSize: 10 },
+    };
+    rerender(
+      <SistentThemeProvider initialMode="light">
+        <PerformanceProfiles />
+      </SistentThemeProvider>,
+    );
+
+    expect(lastQueryArgs()).toMatchObject({ page: 1 });
+    expect(screen.getByTestId('grid-page')).toHaveTextContent('1');
+  });
+
   it('goes back to the first page when the search changes', async () => {
     const user = userEvent.setup();
     renderProfiles();
